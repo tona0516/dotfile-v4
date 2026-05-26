@@ -1,0 +1,17 @@
+format = """
+$host\
+$directory\
+$git_branch\
+$git_commit\
+$git_state\
+$python
+\\$ """
+add_newline = false
+
+[hostname]
+format = "[$ssh_symbol$hostname]($style) "
+
+[directory]
+format = "[$path]($style) "
+truncate_to_repo = false
+style = "cyan"

@@ -1,0 +1,13 @@
+[tools]
+bun = "latest"
+fzf = "latest"
+jq = "latest"
+node = "latest"
+go = "1.25.7"
+ghq = "latest"
+yarn = "latest"
+pre-commit = "latest"
+java = "latest"
+ruby = "latest"
+claude-code = "latest"
+codex = "latest"
