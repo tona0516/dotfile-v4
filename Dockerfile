@@ -6,19 +6,18 @@ ARG DOTFILES="dotfiles-v4"
 
 # 環境を更新し、必要なパッケージをインストール
 RUN apt update && apt install -y \
-    passwd \
     sudo \
-    make \
+    passwd \
+    build-essential \
+    zsh \
     curl \
     vim \
-    less \
     git \
-    zsh \
     && rm -rf /var/lib/apt/lists/*
 
 # ユーザー tona0516 を作成し、パスワードを設定
 RUN useradd -m -s /bin/bash ${USER} \
-    && echo "${USER}:0000" | chpasswd
+    && echo "${USER}:1111" | chpasswd
 
 # sudo 権限を付与
 RUN usermod -aG sudo ${USER}

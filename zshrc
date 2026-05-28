@@ -1,3 +1,32 @@
+# カスタム PATH
+export GOPATH="$HOME/go"
+
+path_prepend() {
+    local dir="$1"
+    [[ -d "$dir" ]] || return
+    [[ ":$PATH:" == *":$dir:"* ]] && return
+    export PATH="$dir:$PATH"
+}
+
+path_prepend "$GOPATH/bin"
+path_prepend "$HOME/.local/bin"
+path_prepend "$HOME/Library/Android/sdk/platform-tools"
+path_prepend "$HOME/Library/Android/sdk/emulator"
+
+# macOS の Homebrew
+if [ -x /opt/homebrew/bin/brew ]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
+
+# Linux の Homebrew
+if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+fi
+
+# fzf 設定
+export FZF_DEFAULT_OPTS="--height 40% --reverse"
+
+# Zsh オプション
 setopt extended_glob # 高機能なワイルドカード展開を使用する
 setopt auto_list # 補完候補を一覧表示
 setopt auto_menu # TAB で順に補完候補を切り替え
@@ -20,21 +49,20 @@ setopt brace_ccl # echo {a-z}などを使えるようにする
 
 unsetopt glob_dots #"*" にドットファイルをマッチ
 
-# ヒストリーの設定
+# ロケール設定
 export LANG=ja_JP.UTF-8
+
+# 履歴設定
 HISTFILE=$HOME/.zsh_history
 HISTSIZE=1000000
 SAVEHIST=1000000
 
-# 補完の有効化
-autoload -Uz compinit && compinit -u
-
 # 補完候補を一覧表示したとき、Tabや矢印で選択できるように
-zstyle ':completion:*:default' menu select=1
+# zstyle ':completion:*:default' menu select=1
 
 # 補完候補の色づけ
-export LSCOLORS=gxfxcxdxbxegedabagacag # for mac
-export LS_COLORS='di=36:ln=35:so=32:pi=33:ex=31:bd=46;34:cd=43;34:su=41;30:sg=46;30:tw=42;30:ow=43;30' # for linux:
+export LSCOLORS=gxfxcxdxbxegedabagacag # macOS 用
+export LS_COLORS='di=36:ln=35:so=32:pi=33:ex=31:bd=46;34:cd=43;34:su=41;30:sg=46;30:tw=42;30:ow=43;30' # Linux 用
 zstyle ':completion:*:default' list-colors ${(s.:.)LS_COLORS}
 
 # 大文字小文字を区別しない
@@ -43,42 +71,23 @@ zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
 # emacsキーバインド
 bindkey -e
 
-# 失敗したコマンドを履歴に残らないようにする
-zshaddhistory() {
-    whence ${${(z)1}[1]} >| /dev/null || return 1
-}
-
+# 関数
 is_macos() {
-    if [[ `uname -s` == "Darwin" ]]; then
+    if [[ "$(uname -s)" == "Darwin" ]]; then
         return 0
     else
         return 1
     fi
 }
 
-grep-vim() {
-    ret=$(grep -rn --exclude-dir=kernel $1 * | fzf | tr ':' ' ' | awk '{print $1,$2}')
-    if [ -n "$ret" ]; then
-        eval "arr=($ret)"
-        vim "+"$arr[2] $arr[1]
-    fi
-}
-
 vim-modified() {
     local FILE=$(git status --porcelain | awk '{print $2}' | fzf +m)
     if [ -n "$FILE" ]; then
-        ${EDITOR:-vim} $FILE
+        "${EDITOR:-vim}" "$FILE"
     fi
 }
 
-fzf-select-history() {
-    BUFFER=$(history -n -r 1 | fzf --no-sort +m --query "$LBUFFER" --prompt="History > ")
-    CURSOR=${#BUFFER}
-    zle reset-prompt
-}
-zle -N fzf-select-history
-bindkey '^r' fzf-select-history
-
+# エイリアス
 is_macos && alias ls='ls -G -F' || alias ls='ls --color=auto -F'
 alias ll='ls -lh'
 alias lla='ls -lha'
@@ -88,7 +97,7 @@ alias git='noglob git'
 alias gb='git branch'
 alias gs='git status'
 alias gl="git log --pretty='format:%C(yellow)%h %C(cyan)%an %C(green)%cd %C(reset)%s %C(red)%d' --date=short"
-alias gll='glo' # forgit plugin alias
+alias gll='glo' # forgit プラグインのエイリアス
 alias gd='git diff'
 alias gdd='git diff --cached'
 alias groot='cd-gitroot'
@@ -106,47 +115,32 @@ alias base64-urlsafe-encode='python3 -c "import sys,base64; print(base64.urlsafe
 alias base64-urlsafe-decode='python3 -c "import sys,base64; print(base64.urlsafe_b64decode(sys.argv[1].encode()).decode());"'
 alias random-generate='python3 -c "import sys,random,string; print(\"\".join([random.choice(string.ascii_letters + string.digits) for n in range(int(sys.argv[1]))]));"'
 
-# install plugins
-ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
-if [ ! -e $ZINIT_HOME ]; then
-    mkdir -p "$(dirname $ZINIT_HOME)"
-    git clone --depth 1 https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
+# mise
+eval "$(mise activate zsh)"
+
+# Antidote
+if command -v brew > /dev/null 2>&1; then
+    antidote_path="$(brew --prefix)/opt/antidote/share/antidote/antidote.zsh"
+    if [ -f "$antidote_path" ]; then
+        source "$antidote_path"
+        antidote load
+    fi
 fi
-source "${ZINIT_HOME}/zinit.zsh"
 
-zi ice src"init.sh"
-zi light b4b4r07/enhancd
-enhancd-select-directory() {
-    enhancd
-    zle reset-prompt
+# zoxide
+if command -v zoxide > /dev/null 2>&1; then
+    eval "$(zoxide init zsh)"
+fi
+# Ctrl+D で fzf を使ったインタラクティブなディレクトリ選択
+bindkey '^D' _zoxide_zi_widget
+# zoxide の zi コマンドをウィジェットとして登録
+_zoxide_zi_widget() {
+  local dir
+  dir=$(zoxide query --list --score | sort -rn | awk '{print $2}' | fzf --preview 'ls {}') && cd "$dir"
+  zle reset-prompt
 }
-zle -N enhancd-select-directory
-bindkey '^d' enhancd-select-directory
+zle -N _zoxide_zi_widget
 
-zi light zdharma-continuum/fast-syntax-highlighting
-zi light zsh-users/zsh-completions
-zi light chrissicool/zsh-256color
-zi light wfxr/forgit
-
-zi ice src"zsh-autosuggestions.zsh"
-zi light zsh-users/zsh-autosuggestions
-
-# Custom PATH
-export GOPATH=$HOME/go
-export PATH=$GOPATH/bin:$PATH
-export PATH=$HOME/.local/bin:$PATH
-export PATH=$HOME/Library/Android/sdk/platform-tools:$PATH
-export PATH=$HOME/Library/Android/sdk/emulator:$PATH
-[ $(command -v mise) ] && eval "$(mise activate zsh)"
-# Homebrew on macOS
-[ $(command -v /opt/homebrew/bin/brew) ] && eval "$(/opt/homebrew/bin/brew shellenv)"
-# Homebrew on Linux
-[ $(command -v /home/linuxbrew/.linuxbrew/bin/brew) ] && eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-
-# Custom Environment Variables
-export FZF_DEFAULT_OPTS="--height 40% --layout=reverse --border"
-export ENHANCD_COMMAND=enhancd
-export ZSH_AUTOSUGGEST_USE_ASYNC=true
-
-# Note: need to execute at last
+# Starship
+# 注意: 最後に実行する
 eval "$(starship init zsh)"

@@ -1,0 +1,69 @@
+# .zsh_plugins.txt - antidote プラグイン設定ファイル
+# 書き方:
+#   user/repo   ... GitHub のリポジトリをそのまま指定
+#   kind:defer  ... 遅延ロード（起動速度を優先したい重めのプラグインに）
+#   kind:fpath  ... fpath に追加するだけ（補完スクリプト・プロンプト向け）
+
+# ---- 補完 ----
+
+# zsh の補完候補を大幅に拡充する定番プラグイン
+zsh-users/zsh-completions kind:fpath path:src
+
+# 補完の初期化をスマートに行うヘルパー（compinit の重複実行を防ぐ）
+mattmc3/ez-compinit
+
+
+# ---- 入力補助 ----
+
+# コマンド入力中にヒストリから候補をグレー表示してくれる（fish 風オートサジェスト）
+zsh-users/zsh-autosuggestions
+
+# コマンド・オプション・パスなどをリアルタイムでカラーハイライト（fish 風シンタックスハイライト）
+# 重めのプラグインなので kind:defer で遅延ロード
+zdharma-continuum/fast-syntax-highlighting kind:defer
+
+
+# ---- 履歴・ディレクトリ履歴の fzf 強化 ----
+
+# ※ 以下のプラグインは fzf 本体のインストールが必要
+# brew install fzf / apt install fzf など
+
+# Ctrl+R でコマンド履歴を fzf でインタラクティブに検索・挿入
+# zsh-history-substring-search より高機能なビジュアル検索が可能
+joshskidmore/zsh-fzf-history-search
+
+# Tab 補完を fzf に置き換え（ファイル・ディレクトリ・コマンドを視覚的に選択）
+# ディレクトリ移動時に過去の cd 履歴もプレビュー付きで選べる
+Aloxaf/fzf-tab
+
+
+# ---- ユーティリティ ----
+
+# 関数を ~/.zfunctions に置くだけで自動ロードされる仕組みを提供
+mattmc3/zfunctions
+
+# よく使うコマンドを短縮形（abbreviation）で登録・展開できる
+# （エイリアスより柔軟で、補完も効く）
+olets/zsh-abbr kind:defer
+
+# エイリアスを使えるのに素のコマンドを打ったとき「こっちが速いよ」と提案してくれる
+# 速度重視なら短縮コマンドの習得に役立つ
+MichaelAquilina/zsh-you-should-use
+
+
+# ---- Git 強化 ----
+
+# `git open` コマンドでカレントリポジトリを即ブラウザで開く
+# GitHub / GitLab / Bitbucket に対応
+paulirish/git-open
+
+# fzf を使って git の操作をインタラクティブに行える
+# add・diff・log・checkout・stash などを視覚的に選択できる
+# 重めのため kind:defer で遅延ロード
+wfxr/forgit kind:defer
+
+
+# ---- Oh-My-Zsh プラグイン ----
+
+# 様々な書庫を extract コマンドで展開
+ohmyzsh/ohmyzsh path:plugins/extract
