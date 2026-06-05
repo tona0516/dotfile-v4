@@ -96,6 +96,19 @@ vim-modified() {
     fi
 }
 
+# ghq + fzf + cd
+_ghq_fzf_cd() {
+    local repo
+    repo=$(ghq list | fzf)
+    if [ -n "$repo" ]; then
+        local dir
+        dir=$(ghq list -p -e "$repo")
+        if [ -n "$dir" ]; then
+            cd "$dir"
+        fi
+    fi
+}
+
 # エイリアス
 is_macos && alias ls='ls -G -F' || alias ls='ls --color=auto -F'
 alias ll='ls -lh'
@@ -110,6 +123,7 @@ alias gll='glo' # forgit プラグインのエイリアス
 alias gd='git diff'
 alias gdd='git diff --cached'
 alias groot='cd-gitroot'
+alias gcd='_ghq_fzf_cd'
 alias ssh='ssh -A'
 alias rezsh='source $HOME/.zshrc'
 alias ..='cd ..'
