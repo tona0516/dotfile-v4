@@ -1,10 +1,6 @@
 # コマンドラインツール
-brew "zsh"
 brew "mise"
-brew "git"
-brew "curl"
 brew "wget"
-brew "vim"
 brew "tree"
 brew "fzf"
 brew "ripgrep"
