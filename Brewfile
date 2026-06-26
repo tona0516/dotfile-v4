@@ -15,6 +15,7 @@ brew "zoxide"
 brew "antidote"
 brew "gcc"
 brew "starship"
+brew "rtk"
 
 if OS.mac?
     # 生成 AI
